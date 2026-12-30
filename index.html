@@ -7,7 +7,7 @@
     <title>Savdo kalkulyatori</title>
     <style>
         * {
-            box-sizing: border-box
+            box-sizing: border-box;
         }
 
         body {
@@ -16,23 +16,23 @@
             background: #f1f5f9;
             color: #0f172a;
             margin: 0;
-            padding: 16px
+            padding: 16px;
         }
 
         main {
             max-width: 480px;
-            margin: auto
+            margin: auto;
         }
 
         section {
             background: #fff;
             border-radius: 12px;
             padding: 16px;
-            margin-bottom: 16px
+            margin-bottom: 16px;
         }
 
         h1 {
-            font-size: 22px
+            font-size: 22px;
         }
 
         input,
@@ -42,49 +42,50 @@
             padding: 12px;
             margin-top: 8px;
             border-radius: 8px;
-            border: 1px solid #cbd5e1
+            border: 1px solid #cbd5e1;
         }
 
         button {
             background: #2563eb;
             color: #fff;
             border: 0;
-            font-weight: 600
+            font-weight: 600;
+            cursor: pointer;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px
+            font-size: 14px;
         }
 
         th,
         td {
             padding: 6px 2px;
             border-bottom: 1px solid #e2e8f0;
-            text-align: left
+            text-align: left;
         }
 
         td button {
             width: auto;
             margin: 0;
             padding: 4px 8px;
-            background: #ef4444
+            background: #ef4444;
         }
 
         .gray {
-            background: #64748b
+            background: #64748b;
         }
 
         .phone {
             display: flex;
             align-items: center;
-            gap: 8px
+            gap: 8px;
         }
 
         .phone span {
             font-weight: 700;
-            margin-top: 8px
+            margin-top: 8px;
         }
 
         a.btn {
@@ -96,13 +97,13 @@
             font-weight: 600;
             padding: 12px;
             margin-top: 8px;
-            border-radius: 8px
+            border-radius: 8px;
         }
 
         #msg,
         #formMsg {
             font-weight: 600;
-            color: #b91c1c
+            color: #b91c1c;
         }
     </style>
 </head>
@@ -131,17 +132,23 @@
                 <tbody id="rows"></tbody>
             </table>
             <h3>Jami summa: <span id="total">0</span> so'm</h3>
-            <div class="phone"><span>+998</span><input id="phone" type="tel" inputmode="numeric"
-                    placeholder="90 123 45 67"></div>
+            <div class="phone">
+                <span>+998</span>
+                <input id="phone" type="tel" inputmode="numeric" placeholder="90 123 45 67">
+            </div>
             <a id="tg" class="btn" href="#" target="_blank" rel="noopener">Telegramda yuborish</a>
             <button id="clear" type="button" class="gray">Tozalash</button>
             <p id="msg" role="status"></p>
         </section>
     </main>
+
     <script>
         const $ = id => document.getElementById(id);
         const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, ' ');
-        const num = id => { const s = $(id).value.replace(/\s/g, '').replace(',', '.'); return s === '' ? NaN : Number(s); };
+        const num = id => {
+            const s = $(id).value.replace(/\s/g, '').replace(',', '.');
+            return s === '' ? NaN : Number(s);
+        };
         let items = [];
         const total = () => items.reduce((s, i) => s + i.qty * i.price, 0);
 
@@ -154,14 +161,19 @@
                 const del = document.createElement('button');
                 del.type = 'button';
                 del.textContent = '×';
-                del.onclick = () => { items.splice(n, 1); render(); };
+                del.onclick = () => {
+                    items.splice(n, 1);
+                    render();
+                };
                 tr.insertCell().append(del);
             });
             $('total').textContent = fmt(total());
         }
 
         function add() {
-            const name = $('name').value.trim(), qty = num('qty'), price = num('price');
+            const name = $('name').value.trim();
+            const qty = num('qty');
+            const price = num('price');
             if (!name || !(qty > 0) || !(price >= 0) || !isFinite(qty * price)) {
                 $('formMsg').textContent = "Nomi, soni va narxini to'g'ri kiriting";
                 return;
@@ -173,8 +185,13 @@
             $('name').focus();
             render();
         }
+
         $('add').onclick = add;
-        ['name', 'qty', 'price'].forEach(id => $(id).onkeydown = e => { if (e.key === 'Enter') add(); });
+        ['name', 'qty', 'price'].forEach(id => {
+            $(id).onkeydown = e => {
+                if (e.key === 'Enter') add();
+            };
+        });
 
         $('phone').oninput = e => {
             let d = e.target.value.replace(/\D/g, '');
@@ -182,15 +199,20 @@
             e.target.value = d.slice(0, 9);
         };
 
-        const receipt = () => ['XARID CHEKI', new Date().toLocaleString('ru-RU'),
+        const receipt = () => [
+            'XARID CHEKI',
+            new Date().toLocaleString('ru-RU'),
             ...items.map(i => `${i.name}: ${i.qty} x ${fmt(i.price)} = ${fmt(i.qty * i.price)}`),
-            `Jami: ${fmt(total())} so'm`, 'Xaridingiz uchun rahmat!'].join('\n');
+            `Jami: ${fmt(total())} so'm`,
+            'Xaridingiz uchun rahmat!'
+        ].join('\n');
 
         const check = () => {
             if ($('phone').value.length !== 9) return "Telefon raqamning 9 ta raqamini kiriting";
             if (!items.length) return "Avval mahsulot qo'shing";
             return '';
         };
+
         $('tg').onclick = e => {
             const err = check();
             $('msg').textContent = err;
@@ -198,7 +220,12 @@
             $('tg').href = `https://t.me/+998${$('phone').value}?text=${encodeURIComponent(receipt())}`;
         };
 
-        $('clear').onclick = () => { items = []; $('phone').value = ''; $('msg').textContent = ''; render(); };
+        $('clear').onclick = () => {
+            items = [];
+            $('phone').value = '';
+            $('msg').textContent = '';
+            render();
+        };
     </script>
 </body>
 
